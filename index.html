@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>にじきら the FINAL！BGMと無限のコメント！</title>
+    <style>
+        /* (前回のCSSは省略。虹色アニメーションとボタンのスタイルはそのまま使用します) */
+        
+        /* 虹色きらきらアニメーションの基本設定 */
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            /* 虹色アニメーションのCSS */
+            background: linear-gradient(120deg, #ff0000, #ff8c00, #ffff00, #008000, #0000ff, #4b0082, #8a2be2);
+            background-size: 300% 300%;
+            animation: rainbow_bg 15s ease infinite;
+        }
+
+        /* 虹色アニメーションの定義 */
+        @keyframes rainbow_bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* コンテンツ（診断部分）のスタイル */
+        .content-box {
+            background: rgba(0, 0, 0, 0.55); /* さらに濃い目の半透明の黒 */
+            padding: 30px 40px;
+            border-radius: 25px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+            max-width: 800px;
+            width: 100%;
+            backdrop-filter: blur(10px); /* ぼかしを強く */
+        }
+
+        h1 {
+            font-size: 3em;
+            text-shadow: 2px 2px 5px black;
+            margin-bottom: 10px;
+        }
+
+        /* ボタン全体のコンテナ */
+        .button-container {
+            margin-top: 25px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 共通ボタンのスタイル */
+        .magic-button {
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.3s;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
+            flex-grow: 1;
+            min-width: 250px;
+        }
+
+        .magic-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* ラッキーカラー診断ボタンのスタイル */
+        #diagnoseButton {
+            background-color: #ffd700; /* ゴールド */
+            color: #333;
+        }
+
+        /* 面白コメントボタンのスタイル */
+        #commentButton {
+            background-color: #ff69b4; /* ホットピンク */
+            color: white;
+        }
+        
+        /* BGMボタンのスタイル */
+        #bgmButton {
+            background-color: #6a5acd; /* スレートブルー */
+            color: white;
+            padding: 10px 20px;
+            font-size: 1em;
+            margin-top: 15px;
+            min-width: 150px;
+        }
+
+        /* 結果表示エリアのスタイル */
+        .result-area {
+            margin-top: 30px;
+            min-height: 150px;
+            padding: 20px;
+            border-radius: 18px;
+            transition: all 0.5s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        
+        #commentResultBox {
+            background-color: #ffebf0;
+            color: #333;
+            border: 3px dashed #ff69b4;
+            display: none;
+        }
+        
+        #colorName, #commentText {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        #colorMessage, #commentSubtitle {
+            font-size: 1.3em;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="content-box">
+        <h1>にじきら the FINAL！</h1>
+        <p>全ての要素が揃いました。究極のきらきら体験を楽しんでください！</p>
+        
+        <button id="bgmButton" class="magic-button">🎵 BGM OFF</button>
+
+        <div class="button-container">
+            <button id="diagnoseButton" class="magic-button">ラッキーカラー診断スタート！</button>
+            <button id="commentButton" class="magic-button">きらきらコメントを見る！ (目標100種類)</button>
+        </div>
+
+        <div id="colorResultBox" class="result-area">
+            <p id="colorName" style="color:#333;">どちらかのボタンを押してね！</p>
+            <p id="colorMessage" style="color:#333;">結果がここにきらきらと表示されます✨</p>
+        </div>
+
+        <div id="commentResultBox" class="result-area">
+            <p id="commentSubtitle">今日のきらきらコメント</p>
+            <p id="commentText"></p>
+        </div>
+    </div>
+    
+    <audio id="background-music" src="bgm.mp3" loop></audio>
+
+    <script>
+        // -------------------------
+        // 1. ラッキーカラー診断データ (にじきら3と同じものを継承)
+        // -------------------------
+        const luckyColors = [
+            { name: "レッド (Red)", hex: "#FF6347", msg: "情熱のレッド！今日こそ新しい挑戦を始める最高のタイミングです。" },
+            { name: "ゴールド (Gold)", hex: "#FFD700", msg: "最高の輝きゴールド！予期せぬ大きなチャンスが舞い込むでしょう。" },
+            { name: "ターコイズ (Turquoise)", hex: "#40E0D0", msg: "ひらめきのターコイズ！直感を信じれば、悩みが解決に向かいます。" },
+            { name: "フォレストグリーン (Forest Green)", hex: "#228B22", msg: "癒やしのグリーン！今日はゆったりと過ごし、エネルギーをチャージしましょう。" },
+            { name: "インディゴ (Indigo)", hex: "#4B0082", msg: "洞察のインディゴ！大切な決断をするのに適した、冷静な一日です。" },
+            { name: "コーラル (Coral)", hex: "#FF7F50", msg: "幸福のコーラル！人との繋がりが深まり、温かい気持ちになれるでしょう。" },
+            { name: "シルバー (Silver)", hex: "#C0C0C0", msg: "浄化のシルバー！心の中を整理し、新しいスタートを切る準備をしましょう。" },
+            { name: "ロイヤルブルー (Royal Blue)", hex: "#4169E1", msg: "信頼のロイヤルブルー！あなたの真面目さが周囲に評価される一日です。" },
+            { name: "イエロー (Yellow)", hex: "#FFFF00", msg: "希望のイエロー！楽しい誘いが多くなり、笑顔が絶えないでしょう。" }
+        ];
+
+        // -------------------------
+        // 2. 面白コメントデータ (現在の35種類 + 65枠)
+        // -------------------------
+        const funnyComments = [
+            "あなたのコーヒーは、実は猫が淹れています。",
+            "宇宙からの電波を受信しました。内容は「プリン食べたい」だそうです。",
+            "今日、あなたの靴下が左右逆なのは、運命のいたずらです。",
+            "もし今、空を見上げたら、雲があなたの顔に見えるかも。",
+            "昨日の夢に、未来のあなた（すごく太っている）が出てきました。",
+            "キーボードの「Shift」キーが、あなたに「頑張れ」と囁いています。",
+            "あなたの頭の上には、実は見えないクラゲが浮遊しています。",
+            "冷蔵庫の奥に、あなたが忘れていた財宝（古いチーズ）があります。",
+            "その集中力があれば、世界を救えます。",
+            "さっき、通りすがりの犬があなたのファッションを褒めていました。",
+            "あなたの笑顔は、電力会社の契約電力を超えています。",
+            "実は、地球はあなたのクシャミで自転しています。",
+            "「そろそろ休憩してね」と、AIが耳元で囁きました。",
+            "今日のおやつは、宇宙人からの贈り物です。",
+            "あなたの秘密を知っているのは、あの壁のシミだけです。",
+            "いま、あなたの後ろにいるのは…誰もいませんでした。残念。",
+            "あなたの部屋にある植物は、夜な夜なダンスをしています。",
+            "過去の偉人も、あなたの面白さに驚いています。",
+            "今日の夕食は、全てを忘れるくらい美味しいはずです。",
+            "もし忍者なら、あなたは「隠れ身の術」が得意です。",
+            "ポケットの中に、未来の鍵（ただのゴミ）が入っています。",
+            "あなたのくしゃみの音は、世界で一番可愛い音です。",
+            "あなたの脳内BGMは、今、なぜか盆踊りです。",
+            "その才能、どうやって隠してたんですか？",
+            "あなたの影が、こっそりあなたの悪口を言っています。",
+            "今日のランチは、時間移動の練習に最適です。",
+            "あなたが瞬きするたびに、遠くの誰かが幸せになっています。",
+            "実は、世界を動かしているのは、あなたのペットです。",
+            "あなたの声は、聞くだけで野菜が育ちます。",
+            "今夜の月は、あなたのために特別に輝いています。",
+            "あなたの人生は、最高のファンタジー小説です。",
+            "次に会う人に、「おめでとう」と言ってみましょう。",
+            "靴ひもを結ぶ速さが、世界記録を更新しました。",
+            "スマホの電源を切ったら、地球の平和が訪れます。",
+            "あなたの髪の毛一本一本に、夢が詰まっています。",
+"今日のやる気スイッチは、二度寝の裏側に隠されていました。",
+"「あと5分」が積もり積もって、人生の1年くらい使い果たしてる気がする。",
+"ダイエットは明日から。今日は昨日じゃないからセーフ。",
+"自動ドアに「あ、ありがとうございます！」って言っちゃう現象、なんなの？",
+"僕の辞書に「不可能」の文字はない。ただ、「早起き」の文字もない。",
+"スマホの充電が20%を切ると、突然人生の危機を感じる。",
+"冷蔵庫の奥から発掘された食材は、もはや考古学の領域。",
+"急いでいるときに限って、信号は永遠の赤になる。",
+"部屋の片付けが苦手なのは、才能の多様性のせいだと思う。",
+"天才と紙一重のところまで寝坊した。",
+"突然ですが、隣の席の人のペンが、今、微かに笑いました。",
+"ラーメンをすするときの音量が、その日の満足度に比例する。",
+"「まぁ、いっか」は、人生を救う魔法の言葉であり、破滅の言葉でもある。",
+"結局、最高の趣味はゴロゴロすることに行き着く。",
+"地球温暖化の前に、僕の財布の中身が寒冷化してる。",
+"結論：人類は猫に支配されている。",
+"コメントに困ったら、とりあえず「それな」で乗り切る。",
+"僕の記憶力は、Wi-Fiの接続状況くらい不安定だ。",
+"誰も見てないのに、早送りで階段を駆け上がることがある。",
+"「お疲れさまです」って言われたら、心の中で三回転半くらい感謝してる。",
+"買ってきた服のタグを切る瞬間が、地味に達成感がある。",
+"未来の自分に全部任せるスタイルで生きています。",
+"今日は宇宙の神秘について考えるのをやめて、お昼ご飯に集中した。",
+"睡眠不足は僕の標準装備です。",
+"鏡を見たら、昨日よりちょっとだけ面白い顔になってた。",
+"通知オフにしたのに、頭の中で通知音が鳴り続ける呪い。",
+"今日の晩ご飯は、「冷蔵庫の残り物」という名の壮大なミステリー。",
+"理想と現実のギャップで、富士山より高い山ができた。",
+"やる気という名の野生動物は、滅多に姿を現さない。",
+"誰か「人生の取扱説明書」をアップデートしてくれないかな。",
+"カフェで隣の人の話を聞くのが、密かな楽しみ。",
+"靴下を片方だけなくすのは、異次元への扉が開いている証拠。",
+"金曜日の夕方の僕のテンションは、ジェット機並みだ。",
+"最近の口癖は「とりあえずググる」。",
+"食べ放題に行ったとき、元を取ろうとする魂との戦い。",
+"僕の集中力は、シャボン玉のように儚い。",
+"え、もうこんな時間？時の流れ、速すぎない？（相対性理論？）",
+"人生はRPG。でも僕はいつも村人Aだ。",
+"スマホをいじりすぎて、指紋が薄くなってきた気がする。",
+"自分の笑い声が予想以上に変で、笑いが止まらなくなる。",
+"運命のいたずらで、僕のプリンが消えた。",
+"「おやすみ」と言った後に、布団の中でスマホを2時間見る儀式。",
+"歯磨き中に急に閃くけど、磨き終わると忘れてる。",
+"「察して」オーラを出すのが、僕の最強の必殺技。",
+"もう少しで悟りを開けそうだったのに、宅配便が来た。",
+"タイパ（タイムパフォーマンス）を意識しすぎて、結局何もできてない。",
+"自撮りするときの角度が、もはや職業病。",
+"僕の才能は、締め切り直前にしか発動しない。",
+"このコメントを考えている時間が、すでに面白い。",
+"「50個達成！」 これもまた、一つの偉業である。",
+"布団が吹っ飛んだ！",
+"アルミ缶の上にあるみかん。",
+"イクラはいらない。",
+"このタワーは、すぐにたおる（倒れる）。",
+"カメがカメレオンを食べた。",
+"イルカはそこにいるか？",
+"ラッコはすぐに楽をする。",
+"工事は無事に紅茶で休憩。",
+"この歯ブラシは、実は歯がない。",
+"サバを鯖寿司にしたかったのに、サバンナに逃げられた。",
+"ブタも褒めれば飛ぶ。",
+"ソーダ、確かにそうだ！",
+"アツアツのあんかけ。",
+"ミシンは耳神（みみがみ）！",
+"レモンが不倫（ふりん）するなんて！",
+            // TODO: 面白コメントを合計100種類にするために、あと65個のメッセージをここに追加してください！
+        ];
+
+        // -------------------------
+        // 3. BGM機能
+        // -------------------------
+        const bgm = document.getElementById('background-music');
+        const bgmButton = document.getElementById('bgmButton');
+        let isPlaying = false;
+
+        bgmButton.addEventListener('click', () => {
+            if (isPlaying) {
+                bgm.pause();
+                bgmButton.textContent = '🎵 BGM OFF';
+                isPlaying = false;
+            } else {
+                // play()は非同期なので、try-catchでエラーを防ぐ
+                bgm.play().then(() => {
+                    bgmButton.textContent = '🎶 BGM ON';
+                    isPlaying = true;
+                }).catch(error => {
+                    // 自動再生がブロックされた場合
+                    bgmButton.textContent = '🔇 BGM再生に失敗 (クリックして再試行)';
+                    console.log('BGM Playback Blocked:', error);
+                });
+            }
+        });
+
+        // -------------------------
+        // 4. ラッキーカラー＆コメント機能 (にじきら3と同じ機能を継承)
+        // -------------------------
+        const diagnoseButton = document.getElementById('diagnoseButton');
+        const commentButton = document.getElementById('commentButton');
+        const colorResultBox = document.getElementById('colorResultBox');
+        const commentResultBox = document.getElementById('commentResultBox');
+        const colorName = document.getElementById('colorName');
+        const colorMessage = document.getElementById('colorMessage');
+        const commentText = document.getElementById('commentText');
+
+        // ラッキーカラー診断機能
+        diagnoseButton.addEventListener('click', () => {
+            colorResultBox.style.display = 'flex';
+            commentResultBox.style.display = 'none';
+
+            const randomIndex = Math.floor(Math.random() * luckyColors.length);
+            const selectedColor = luckyColors[randomIndex];
+
+            colorResultBox.style.backgroundColor = selectedColor.hex;
+            const isLight = (selectedColor.hex === '#FFFF00' || selectedColor.hex === '#FFD700' || selectedColor.hex === '#C0C0C0' || selectedColor.hex === '#40E0D0' || selectedColor.hex === '#FF7F50');
+            const textColor = isLight ? '#333' : 'white';
+            colorName.style.color = textColor;
+            colorMessage.style.color = textColor;
+            
+            colorName.textContent = `今日のラッキーカラーは【${selectedColor.name}】！`;
+            colorMessage.textContent = selectedColor.msg;
+
+            diagnoseButton.textContent = "もう一度カラー診断する";
+            commentButton.textContent = "きらきらコメントを見る！ (目標100種類)";
+        });
+
+        // 面白コメント機能
+        commentButton.addEventListener('click', () => {
+            colorResultBox.style.display = 'none';
+            commentResultBox.style.display = 'flex';
+
+            const randomIndex = Math.floor(Math.random() * funnyComments.length);
+            const selectedComment = funnyComments[randomIndex];
+
+            commentText.textContent = selectedComment;
+
+            commentButton.textContent = "もう一つ爆笑コメントを見る";
+            diagnoseButton.textContent = "ラッキーカラー診断スタート！";
+        });
+        
+    </script>
+
+</body>
+</html>
